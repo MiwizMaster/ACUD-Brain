@@ -22,6 +22,14 @@ def test_full_workflow(team):
     pid = p["id"]
     lead = team["lead"]["api"]
     seed_wastewater(team, pid)
+    import json as _j
+    layer = lead.ok(lead.post(f"/projects/{pid}/gis/layers", json={"name": "Mạng thu gom", "code": "TG",
+                                                                   "geojson": _j.loads((FIX / "mang-thu-gom-demo.geojson").read_text())}))
+    assert layer["validation"]["valid"] and layer["validation"]["within_boundary"], layer["validation"]
+    out = _j.loads((FIX / "mang-thu-gom-demo.geojson").read_text())
+    out["features"][0]["geometry"]["coordinates"][1] = [106.5, 21.5]  # vượt ra ngoài ranh
+    bad = lead.ok(lead.post(f"/projects/{pid}/gis/layers", json={"name": "Lớp lệch ranh", "code": "X", "geojson": out}))
+    assert not bad["validation"]["within_boundary"]
     lead.ok(lead.post(f"/projects/{pid}/outline/approve", json={"comment": "Duyệt đề cương"}))
 
     md = _run_section(team, pid, "MD-01")

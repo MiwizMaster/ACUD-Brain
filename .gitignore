@@ -9,3 +9,6 @@ node_modules/
 /backups/
 *.egg-info/
 .pytest_cache/
+apps/web/.next/
+apps/web/next-env.d.ts.bak
+*.tsbuildinfo

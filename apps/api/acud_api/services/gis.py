@@ -75,7 +75,7 @@ def register_layer(db, actor, project, code: str, name: str, geojson: dict, sour
         v.update({"invalid_geometries": int(row.invalid), "area_m2": round(float(row.area), 2)})
         if project.boundary_id:
             inside = db.execute(text(
-                "SELECT ST_CoveredBy(ST_Buffer(CAST(:w AS geometry), -0.000001), b.geom) FROM boundaries b WHERE b.id=:b"),
+                "SELECT ST_CoveredBy(ST_GeomFromEWKB(decode(:w, 'hex')), ST_Buffer(b.geom, 0.000001)) FROM boundaries b WHERE b.id=:b"),
                 {"w": bytes(row.wkb).hex(), "b": project.boundary_id}).scalar()
             v["within_boundary"] = bool(inside)
     v["valid"] = bool(v["crs_ok"] and v.get("invalid_geometries", 1) == 0 and v.get("within_boundary", True) and geoms)
