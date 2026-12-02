@@ -35,7 +35,11 @@ set_env() {  # set_env KEY VALUE  — sửa/ghi một dòng trong .env (không i
 
 alembic_rev() { dc exec -T db psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT version_num FROM alembic_version" 2>/dev/null | tr -d '[:space:]'; }
 
-sha256() { sha256sum "$1" | awk '{print $1}'; }
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | awk '{print $1}'; }
+
+port_busy() {  # port_busy 443 — có tiến trình đang nghe trên cổng TCP này của máy hay không
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+}
 
 confirm() {  # confirm "câu hỏi" — bỏ qua khi ACUD_YES=1
   [ "${ACUD_YES:-0}" = "1" ] && return 0

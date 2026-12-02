@@ -38,7 +38,7 @@ BUSINESS_ROLES = {
     "cap_nuoc": ("Cấp nước", "Nguồn, công suất, mạng, nhu cầu", "Không tự xác nhận chất lượng nước",
                  "Sổ vận hành, quy chuẩn", "Bảng cân đối cấp nước", ["Tách công suất thiết kế/khai thác/nhu cầu"],
                  "Cân đối cung–cầu theo kịch bản", "Đơn vị cấp nước", "Mâu thuẫn công suất giữa nguồn", "anthropic"),
-    "thoat_nuoc": ("Thoát nước – nước thải", "Mạng thu gom, xử lý, ngập", "Không gọi tỷ lệ sử dụng công suất là tỷ lệ được xử lý",
+    "thoat_nuoc": ("Thoát nước thải", "Mạng thu gom, xử lý, ngập", "Không gọi tỷ lệ sử dụng công suất là tỷ lệ được xử lý",
                    "Sổ vận hành nhà máy, bản đồ mạng", "Nhận định, bảng chỉ tiêu", ["Tử số/mẫu số đúng tên chỉ tiêu"],
                    "So lưu lượng thực nhận – công suất – phát sinh cùng ranh/kỳ", "Đơn vị vận hành, Sở XD", "Thiếu lượng phát sinh", "anthropic"),
     "nang_luong": ("Năng lượng – chiếu sáng", "Cấp điện, năng lượng tái tạo", "Không thay thiết kế điện",
@@ -56,7 +56,58 @@ BUSINESS_ROLES = {
     "dau_tu": ("Đầu tư – nguồn lực", "Danh mục dự án, vốn, phân kỳ", "Không cam kết nguồn vốn",
                "Kế hoạch đầu tư công, danh mục", "Bảng danh mục có mã dự án", ["Không tính trùng vốn", "Mã dự án ổn định"],
                "Đối chiếu nguồn vốn theo mã dự án", "Sở KH&ĐT/Tài chính", "Trùng vốn hoặc thiếu nguồn", "anthropic"),
+    "san_nen_thoat_nuoc_mua": ("San nền – thoát nước mưa", "Cao độ nền, lưu vực, mạng thoát nước mưa, chống ngập",
+                               "Không thay tính toán thuỷ lực chi tiết; không tự công nhận cao độ khống chế",
+                               "Bản đồ địa hình, cao độ khống chế, mực nước tính toán, lưu vực", "Nhận định, bảng cao độ, lưu vực, yêu cầu tính toán",
+                               ["Ghi hệ cao độ (Hòn Dấu/giả định) và tần suất mưa", "Cao độ nền khớp mực nước thiết kế"],
+                               "Phân lưu vực, cân đối khối lượng đào đắp, kiểm tra tiêu thoát theo kịch bản mưa", "Quy hoạch thuỷ lợi, số liệu khí tượng thuỷ văn",
+                               "Cao độ nền thấp hơn mực nước thiết kế, xung đột với thuỷ lợi", "anthropic"),
+    "chat_thai_ran": ("Chất thải rắn", "Phát sinh, thu gom, trung chuyển, xử lý chất thải rắn",
+                      "Không thay báo cáo ĐTM khu xử lý", "Số liệu thu gom, khối lượng phát sinh, vị trí khu xử lý",
+                      "Dự báo phát sinh, nhu cầu đất khu xử lý, mạng trạm trung chuyển",
+                      ["Tách sinh hoạt/công nghiệp/y tế/xây dựng", "Đơn vị tấn/ngày và kỳ số liệu"],
+                      "Dự báo theo dân số và chỉ tiêu phát sinh, cân đối công suất xử lý", "Sở TNMT, đơn vị môi trường đô thị",
+                      "Khu xử lý quá tải hoặc vi phạm khoảng cách an toàn", "openai"),
+    "thong_tin_lien_lac": ("Thông tin liên lạc", "Hạ tầng viễn thông, cáp quang, trạm BTS, hạ tầng số",
+                           "Không thay thiết kế mạng của doanh nghiệp viễn thông", "Hiện trạng tuyến cáp, trạm, quy hoạch ngành",
+                           "Nhận định, nhu cầu, định hướng tuyến và công trình",
+                           ["Dùng chung hạ tầng kỹ thuật ngầm khi có thể"], "Cân đối nhu cầu thuê bao/dung lượng theo dân số và chức năng",
+                           "Sở TT&TT, doanh nghiệp viễn thông", "Xung đột tuyến với hạ tầng khác", "openai"),
+    "cong_trinh_ngam": ("Công trình ngầm", "Không gian ngầm, tuyến tuy nen/hào kỹ thuật, công trình ngầm công cộng",
+                        "Không thay khảo sát địa chất và thiết kế kết cấu", "Hiện trạng tuyến ngầm, địa chất, quy hoạch giao thông",
+                        "Định hướng không gian ngầm, bố trí tuy nen/hào kỹ thuật",
+                        ["Khoảng cách an toàn giữa các tuyến", "Đồng bộ với giao thông và cấp thoát nước"],
+                        "Chồng lớp các mạng hạ tầng, phân tầng độ sâu", "Quy chuẩn công trình ngầm (cần xác minh)",
+                        "Xung đột cao độ giữa các tuyến ngầm", "anthropic"),
+    "ha_tang_xa_hoi": ("Hạ tầng xã hội", "Giáo dục, y tế, văn hoá, thể thao, thương mại, cây xanh công cộng",
+                       "Không quyết định vị trí thay cơ quan chuyên ngành", "Hiện trạng công trình, dân số theo đơn vị ở, quy chuẩn",
+                       "Bảng cân đối nhu cầu, bán kính phục vụ, danh mục công trình",
+                       ["Chỉ tiêu theo đơn vị ở và theo đô thị", "Bán kính phục vụ có bản đồ"],
+                       "Cân đối nhu cầu theo dân số dự báo, phân tích bán kính phục vụ", "Sở GD&ĐT, Y tế, VHTTDL",
+                       "Thiếu đất cho công trình bắt buộc", "openai"),
+    "nghia_trang": ("Nghĩa trang – nhà tang lễ", "Nhu cầu đất nghĩa trang, cơ sở hoả táng, nhà tang lễ",
+                    "Không quyết định di dời mộ", "Hiện trạng nghĩa trang, dân số, tập quán", "Nhu cầu đất, định hướng vị trí",
+                    ["Khoảng cách an toàn môi trường", "Tỷ lệ hoả táng theo kịch bản"],
+                    "Dự báo theo tỷ lệ tử vong và hình thức táng", "Sở LĐTBXH, Sở XD", "Nghĩa trang trong vùng phát triển đô thị", "openai"),
 }
+
+# Nhóm hiển thị trên trang Chuyên gia AI
+ROLE_GROUPS = [
+    ("tong_hop", "Tổng hợp & điều phối", ["chu_nhiem_quy_hoach"]),
+    ("khong_gian", "Không gian & xã hội", ["kien_truc_canh_quan", "ha_tang_xa_hoi", "dan_so_kinh_te", "dat_dai"]),
+    ("ha_tang", "Hạ tầng kỹ thuật", ["giao_thong", "san_nen_thoat_nuoc_mua", "cap_nuoc", "thoat_nuoc", "chat_thai_ran",
+                                     "nang_luong", "thong_tin_lien_lac", "cong_trinh_ngam", "nghia_trang"]),
+    ("moi_truong", "Môi trường & rủi ro", ["moi_truong"]),
+    ("du_lieu_phap_ly", "Dữ liệu, pháp lý & đầu tư", ["gis", "phap_ly", "dau_tu"]),
+    ("ai", "Vai trò AI theo nhà cung cấp", ["tong_bien_tap", "phan_bien", "tra_cuu_trinh_bay", "nghien_cuu_doi_chung", "thu_ky_dieu_phoi"]),
+]
+
+
+def role_group(code: str) -> str:
+    for g, _name, codes in ROLE_GROUPS:
+        if code in codes:
+            return g
+    return "khac"
 
 PROVIDER_ROLES = {
     "tong_bien_tap": ("ChatGPT – chủ biên và tổng biên tập", "CHATGPT_ABOUTME.md", "openai"),
@@ -88,7 +139,9 @@ def about_md(code: str) -> str:
 def all_roles() -> list[dict]:
     out = []
     for code, v in BUSINESS_ROLES.items():
-        out.append({"code": code, "name": v[0], "kind": "business", "default_provider": v[9], "about_md": about_md(code)})
+        out.append({"code": code, "name": v[0], "kind": "business", "default_provider": v[9], "about_md": about_md(code),
+                    "group": role_group(code), "summary": v[1]})
     for code, (name, _f, prov) in PROVIDER_ROLES.items():
-        out.append({"code": code, "name": name, "kind": "provider", "default_provider": prov, "about_md": about_md(code)})
+        out.append({"code": code, "name": name, "kind": "provider", "default_provider": prov, "about_md": about_md(code),
+                    "group": role_group(code), "summary": name.split("–", 1)[-1].strip()})
     return out

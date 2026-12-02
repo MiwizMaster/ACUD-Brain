@@ -28,7 +28,7 @@ cat > "$dest/manifest.json" <<JSON
   "version": "${ACUD_VERSION:-unknown}",
   "git_commit": "$commit",
   "alembic_revision": "$rev",
-  "created_at": "$(date -Iseconds)",
+  "created_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "label": "$label",
   "files": {
     "db.dump": "$(sha256 "$dest/db.dump")",
@@ -48,9 +48,11 @@ fi
 
 # Giữ lại ACUD_BACKUP_KEEP bản gần nhất (chỉ xoá thư mục acud-backup-* trong BACKUP_DIR)
 keep="${ACUD_BACKUP_KEEP:-14}"
-mapfile -t olds < <(find "$BACKUP_DIR" -maxdepth 1 -type d -name 'acud-backup-*' | sort | head -n -"$keep")
-for d in "${olds[@]}"; do
-  case "$d" in "$BACKUP_DIR"/acud-backup-*) rm -r -- "$d"; log "Xoá bản cũ $(basename "$d")";; esac
-done
+total=$(find "$BACKUP_DIR" -maxdepth 1 -type d -name 'acud-backup-*' | wc -l | tr -d ' ')
+if [ "$total" -gt "$keep" ]; then
+  find "$BACKUP_DIR" -maxdepth 1 -type d -name 'acud-backup-*' | sort | head -n "$((total - keep))" | while IFS= read -r d; do
+    case "$d" in "$BACKUP_DIR"/acud-backup-*) rm -r -- "$d"; log "Xoá bản cũ $(basename "$d")";; esac
+  done
+fi
 log "Xong: $(du -sh "$dest" | cut -f1). Nên sao chép thư mục này ra ổ/máy khác (quy tắc 3-2-1)."
 echo "$dest"

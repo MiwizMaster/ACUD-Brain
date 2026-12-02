@@ -20,7 +20,7 @@ export const ISSUE_STATUS: Record<string, string> = {
 };
 export const SEVERITY: Record<string, string> = { BLOCKER: "Chặn", MAJOR: "Lớn", MINOR: "Nhỏ" };
 export const PROVIDER: Record<string, string> = {
-  openai: "ChatGPT", anthropic: "Claude", gemini: "Gemini", perplexity: "Perplexity", local: "Máy (cục bộ)",
+  openai: "ChatGPT", anthropic: "Claude", gemini: "Gemini", perplexity: "Perplexity", local: "Máy (cục bộ)", mock: "Nội bộ (không gọi AI)",
 };
 export function providerLabel(p?: string | null) {
   if (!p) return "-";

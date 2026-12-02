@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"ma":"GT-01","ten":"Trục chính Bắc – Nam (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.83,21.002],[105.83,21.048]]}},
+{"type":"Feature","properties":{"ma":"GT-02","ten":"Trục chính Đông – Tây (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.795,21.025],[105.865,21.025]]}},
+{"type":"Feature","properties":{"ma":"GT-03","ten":"Vành đai trong (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.81,21.01],[105.85,21.01],[105.855,21.04],[105.81,21.04],[105.81,21.01]]}}]}

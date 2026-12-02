@@ -396,3 +396,78 @@ def select(sid: uuid.UUID, ctx: ProjectCtx = Depends(member_ctx), db: Session = 
     res = ssvc.select(db, ctx.user, ctx.project, s)
     db.commit()
     return res
+
+
+DOC_TYPE_LABEL = {"van_ban_phap_ly": "Văn bản pháp lý", "phap_ly": "Văn bản pháp lý", "quy_hoach": "Đồ án / quy hoạch",
+                  "thong_ke": "Thống kê / số liệu", "bao_cao": "Báo cáo", "ban_do": "Bản đồ / GIS", "gis": "Bản đồ / GIS",
+                  "nghien_cuu": "Nghiên cứu", "khao_sat": "Khảo sát", "khac": "Khác"}
+
+
+@router.get("/knowledge/overview")
+def knowledge_overview(auth: Auth = Depends(current_auth), db: Session = Depends(get_db)):
+    """Kho tri thức có gì, cấu trúc ra sao, lưu ở đâu. Quản trị: số đếm toàn hệ thống; thành viên: dự án của mình.
+    Danh sách tài liệu (tiêu đề) chỉ trả cho dự án người dùng là thành viên."""
+    from sqlalchemy import func
+
+    from ..config import get_settings
+    from ..models import ExpertKnowledge, Snapshot, SourceVersion
+
+    st = get_settings()
+    admin = auth.user.system_role in ("system_admin", "company_admin")
+    member_ids = [m.project_id for m in db.query(Membership).filter_by(user_id=auth.user.id)]
+    projects = (db.query(Project) if admin else db.query(Project).filter(Project.id.in_(member_ids or [None]))).all()
+    ids = [p.id for p in projects] or [None]
+
+    def cnt(model, *conds):
+        return db.query(func.count()).select_from(model).filter(model.project_id.in_(ids), *conds).scalar() or 0
+
+    files = db.query(func.count(), func.coalesce(func.sum(SourceVersion.size), 0)).filter(SourceVersion.project_id.in_(ids)).one()
+    by_type = {}
+    for t, n in db.query(Source.doc_type, func.count()).filter(Source.project_id.in_(ids)).group_by(Source.doc_type):
+        lbl = DOC_TYPE_LABEL.get(t, t)
+        by_type[lbl] = by_type.get(lbl, 0) + n
+    parse = dict(db.query(SourceVersion.parse_status, func.count()).filter(SourceVersion.project_id.in_(ids)).group_by(SourceVersion.parse_status).all())
+    verify = dict(db.query(SourceVersion.status, func.count()).filter(SourceVersion.project_id.in_(ids)).group_by(SourceVersion.status).all())
+    git_remote = st.git_remote_url
+    if "@" in git_remote and "://" in git_remote:  # không lộ thông tin đăng nhập trong URL
+        git_remote = git_remote.split("://", 1)[0] + "://" + git_remote.split("@", 1)[1]
+    per_project = []
+    for p in sorted(projects, key=lambda x: x.created_at, reverse=True):
+        per_project.append({"id": str(p.id), "code": p.code, "name": p.name, "is_demo": p.is_demo, "member": p.id in member_ids,
+                            "sources": db.query(func.count()).select_from(Source).filter(Source.project_id == p.id).scalar(),
+                            "evidence": db.query(func.count()).select_from(Evidence).filter(Evidence.project_id == p.id).scalar(),
+                            "metrics": db.query(func.count()).select_from(Metric).filter(Metric.project_id == p.id).scalar(),
+                            "gis_layers": db.query(func.count()).select_from(GisLayer).filter(GisLayer.project_id == p.id).scalar()})
+    recent = []
+    if member_ids:
+        for s, code in (db.query(Source, Project.code).join(Project, Project.id == Source.project_id)
+                        .filter(Source.project_id.in_(member_ids)).order_by(Source.created_at.desc()).limit(10)):
+            recent.append({"project_id": str(s.project_id), "project": code, "code": s.code, "title": s.title,
+                           "type": DOC_TYPE_LABEL.get(s.doc_type, s.doc_type), "status": s.status, "classification": s.classification})
+    return {
+        "scope": "system" if admin else "member",
+        "layers": [
+            {"key": "files", "name": "Kho tệp gốc", "where": f"Ổ đĩa máy chủ ACUD · {st.data_dir}",
+             "how": "Mỗi tệp lưu một lần theo mã SHA-256, không sửa, không xoá bản đã dùng. Nằm ngoài thư mục web.",
+             "stats": {"Tệp (phiên bản)": files[0], "Dung lượng": (f"{int(files[1]) / 2**20:.1f} MB" if int(files[1]) >= 2**20 else f"{int(files[1]) / 1024:.0f} KB")}},
+            {"key": "db", "name": "Cơ sở tri thức có cấu trúc", "where": "PostgreSQL + PostGIS + pgvector trên máy chủ ACUD",
+             "how": "Nguồn chính thức về số liệu, bằng chứng, ranh giới, snapshot, quyết định. Có tìm kiếm toàn văn và ngữ nghĩa.",
+             "stats": {"Nguồn": cnt(Source), "Bằng chứng (trích dẫn)": cnt(Evidence), "Đoạn đã lập chỉ mục": cnt(Chunk),
+                       "Chỉ tiêu": cnt(Metric), "Lớp GIS": cnt(GisLayer), "Snapshot": cnt(Snapshot)}},
+            {"key": "experts", "name": "Tri thức chuyên gia", "where": "PostgreSQL · bảng expert_knowledge",
+             "how": "Văn phong, cách tư duy, bài học do chuyên gia ACUD đóng góp; chỉ mục đã duyệt mới dùng cho AI.",
+             "stats": {"Đã duyệt": db.query(func.count()).select_from(ExpertKnowledge).filter(ExpertKnowledge.status == "approved").scalar() or 0,
+                       "Chờ duyệt": db.query(func.count()).select_from(ExpertKnowledge).filter(ExpertKnowledge.status == "proposed").scalar() or 0}},
+            {"key": "git", "name": "GitHub – kho làm việc", "where": git_remote or "Chưa cấu hình (chỉ lưu bản sao Git trên máy chủ)",
+             "how": "Bản Markdown các chương, kết quả phản biện (JSON), manifest. Worker ghi nhánh riêng, không ghi đè.",
+             "stats": {"Trạng thái": "Đã cấu hình" if st.git_remote_url else "Chưa kết nối"}},
+            {"key": "drive", "name": "Google Drive – kho hồ sơ", "where": "Thư mục input/ và output/ của ACUD" if st.drive_service_account_file else "Chưa cấu hình",
+             "how": "Hồ sơ giao nhận PDF/DOCX/XLSX/CAD/GIS và bản xuất. Mỗi thay đổi trên Drive tạo phiên bản nguồn mới.",
+             "stats": {"Trạng thái": "Đã cấu hình" if st.drive_service_account_file else "Chưa kết nối"}},
+        ],
+        "by_type": by_type,
+        "parse": parse,
+        "verify": verify,
+        "projects": per_project,
+        "recent": recent,
+    }

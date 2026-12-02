@@ -24,6 +24,8 @@ def main(argv=None):
     sub.add_parser("process-outbox")
     sub.add_parser("run-tasks", help="Chạy hàng đợi tác vụ một lượt (không cần Celery)")
     sub.add_parser("provider-smoke", help="Gọi thử 1 lượt ngắn tới từng provider đã có key+model (tốn vài token)")
+    d = sub.add_parser("demo-seed", help="Tạo dữ liệu MINH HOẠ (DEMO) để xem trước — chỉ dùng trên máy thử")
+    d.add_argument("--yes", action="store_true", help="Không hỏi lại")
     args = ap.parse_args(argv)
 
     from .bootstrap import bootstrap_admin, seed
@@ -37,6 +39,19 @@ def main(argv=None):
             seed(db)
             bootstrap_admin(db, args.email, args.name, pw)
         print("Đã tạo system_admin. Xoá ACUD_BOOTSTRAP_PASSWORD khỏi môi trường nếu đã đặt.")
+    elif args.cmd == "demo-seed":
+        if os.environ.get("ACUD_ENV") == "production" and not args.yes:
+            print("Máy đang đặt ACUD_ENV=production. Dữ liệu DEMO chỉ nên tạo trên máy thử. Thêm --yes nếu chắc chắn.")
+            sys.exit(2)
+        from .demo import seed_demo
+        with session_scope() as db:
+            seed(db)
+        res = seed_demo(os.environ.get("ACUD_DEMO_PASSWORD"))
+        print("\nTài khoản minh hoạ (mật khẩu chung, chỉ in một lần — hãy lưu lại):")
+        for email, name in res["users"]:
+            print(f"  {email:30s} {name}")
+        print(f"  Mật khẩu: {res['password']}")
+        print("Dự án minh hoạ: " + ", ".join(res["projects"]))
     elif args.cmd == "create-user":
         from .models import User
         from .passwords import hash_password

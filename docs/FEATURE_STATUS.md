@@ -1,4 +1,4 @@
-# Trạng thái chức năng — ACUD Brain v1.0
+# Trạng thái chức năng — ACUD Brain v1.1
 
 Ngày: 2026-12-02. Bảng này trả lời yêu cầu: *chức năng nào đã chạy thật, chức năng nào đang dùng mock, nội dung nào còn thiếu điều kiện triển khai*.
 
@@ -27,6 +27,9 @@ Quy ước:
 | Snapshot khóa nguồn/chỉ tiêu, phát hiện nguồn đổi sau duyệt | CHẠY THẬT | Ca 4 đạt |
 | Ngân sách dự án, giữ chỗ chi phí trước khi gọi AI, chặn khi vượt | CHẠY THẬT | Chi phí là **ước tính** theo `ACUD_PRICE_JSON`, chưa đối soát hóa đơn nhà cung cấp |
 | Thông báo trong ứng dụng, luồng sự kiện SSE | CHẠY THẬT | |
+| Bảng điều hành Tổng quan (`/dashboard/overview`): KPI, dây chuyền, tác vụ 14 ngày, trạng thái AI, hoạt động | CHẠY THẬT | Số liệu đếm từ database thật; quản trị hệ thống chỉ thấy số đếm |
+| Trang Kho tri thức (`/knowledge/overview`): 5 lớp lưu trữ, cấu trúc, thống kê | CHẠY THẬT | Tiêu đề tài liệu chỉ hiện cho thành viên dự án |
+| Dữ liệu minh hoạ (`acud-api demo-seed`) | MINH HOẠ, có nhãn | 3 dự án `DEMO-…`, 4 tài khoản `demo.*`; đi qua đúng API thật nhưng số liệu và nội dung AI là giả lập. Xoá: không tạo trên máy chủ production |
 
 ## 2. Workflow và AI
 
@@ -46,7 +49,8 @@ Quy ước:
 | Retry có backoff, circuit breaker, timeout | CHẠY THẬT (kiểm bằng giả lập HTTP) | |
 | Nghiên cứu nguồn (Gemini/Perplexity song song), ứng viên chờ xác minh | MOCK | Ứng viên mô phỏng có URL `example.invalid` |
 | Strategy Engine: phương án độc lập GPT/Claude, chấm 100 điểm, quyết định | CHẠY THẬT với AI MOCK | Chấm điểm và quyết định do người dùng là thật |
-| Vai trò chuyên gia (AboutMe kế thừa baseline/roles) có phiên bản | CHẠY THẬT | Nội dung vai trò cần chuyên gia ACUD duyệt |
+| Vai trò chuyên gia (AboutMe kế thừa baseline/roles) có phiên bản, 23 vai trò / 6 nhóm | CHẠY THẬT | Nội dung vai trò cần chuyên gia ACUD duyệt |
+| Chuyên gia AI học từ chuyên gia thực tế (văn phong, tư duy, bài học, checklist, ví dụ, thuật ngữ; tải văn bản mẫu; duyệt/ngừng dùng) | CHẠY THẬT | Mục đã duyệt được đưa vào prompt của vai trò (bọc chống injection). Hiệu quả trên văn bản AI chỉ đánh giá được khi có API key thật. Chưa tự trích văn phong từ hồ sơ cũ bằng AI |
 | Phản biện thật đủ 4 API (ca nghiệm thu 17) | THIẾU ĐIỀU KIỆN | Cần 4 API key + model ID. Lệnh kiểm: `docker compose exec api acud-api provider-smoke` |
 
 ## 3. Tích hợp ngoài

@@ -26,6 +26,8 @@ from urban import checks as ucheck
 from urban.profiles import RATIO_RULES
 from urban.roles import about_md
 
+from . import experts as experts_svc
+
 from ..audit import audit
 from ..codes import next_code
 from ..config import get_settings
@@ -394,8 +396,7 @@ def build_context(db, t: Task) -> dict:
     node = db.get(OutlineNode, t.section_id) if t.section_id else None
     if node:
         ctx["section"] = {"code": node.code, "title": node.title, "kind": node.kind}
-        role = db.query(AgentProfile).filter_by(code=t.role_code).one_or_none()
-        ctx["role"] = {"code": t.role_code, "about_md": role.about_md if role else about_md(t.role_code)}
+        ctx["role"] = {"code": t.role_code, "about_md": experts_svc.role_prompt(db, t.role_code, fallback=about_md(t.role_code))}
         if node.decision_id:
             d = db.get(Decision, node.decision_id)
             alt = db.get(Alternative, d.target_id) if d else None

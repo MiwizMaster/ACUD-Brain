@@ -3,20 +3,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useMe } from "@/components/Shell";
-import { Badge, Card, ErrorBox, Field, Note, useData } from "@/components/ui";
+import { Action, Badge, Card, ErrorBox, Field, Note, useData } from "@/components/ui";
 import { post } from "@/lib/api";
 import { fmtTime, ROLE } from "@/lib/labels";
 
 type Member = { user_id: string; role: string };
 
-function Wizard({ onDone }: { onDone: (id: string) => void }) {
+function Wizard({ onDone, meId }: { onDone: (id: string) => void; meId?: string }) {
   const profiles = useData<any[]>("/profiles");
-  const users = useData<any[]>("/admin/users");
+  const users = useData<any[]>("/directory/users");
   const [step, setStep] = useState(1);
   const [f, setF] = useState<any>({ code: "", name: "", profile_code: "DO_AN_QUY_HOACH", plan_type: "", plan_level: "", mode: "lap_moi",
     approved_task_ref: "", map_scale: "", base_year: 2025, target_year: 2040, legal_date: new Date().toISOString().slice(0, 10),
     boundary_name: "", drive_folder_id: "", git_repo: "", budget_usd: 50 });
   const [members, setMembers] = useState<Member[]>([]);
+  const [selfLead, setSelfLead] = useState(true);
   const [err, setErr] = useState("");
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.value });
   const prof = profiles.data?.find((p) => p.code === f.profile_code);
@@ -47,6 +48,8 @@ function Wizard({ onDone }: { onDone: (id: string) => void }) {
       </div>}
       {step === 3 && <>
         <p className="muted">Phân quyền theo dự án. Người không có trong danh sách sẽ không thấy dự án.</p>
+        <label className="row" style={{ marginBottom: 10 }}><input type="checkbox" style={{ width: "auto" }} checked={selfLead} onChange={(e) => setSelfLead(e.target.checked)} />
+          Tôi tham gia dự án với vai trò <b>Chủ nhiệm</b> (để tự làm việc trên hồ sơ)</label>
         {members.map((m, i) => (
           <div className="row" key={i} style={{ marginBottom: 6 }}>
             <select value={m.user_id} onChange={(e) => setMembers(members.map((x, j) => j === i ? { ...x, user_id: e.target.value } : x))}>
@@ -74,13 +77,35 @@ function Wizard({ onDone }: { onDone: (id: string) => void }) {
         {step === 4 && <button className="btn primary" onClick={async () => {
           try {
             const body = { ...f, base_year: Number(f.base_year) || null, target_year: Number(f.target_year) || null,
-              budget_usd: Number(f.budget_usd) || null, members: members.filter((m) => m.user_id) };
+              budget_usd: Number(f.budget_usd) || null,
+              members: [...(selfLead && meId ? [{ user_id: meId, role: "project_lead" }] : []), ...members.filter((m) => m.user_id && m.user_id !== meId)] };
             const p = await post("/projects", body);
             onDone(p.id);
           } catch (e) { setErr((e as Error).message); }
         }}>Tạo dự án</button>}
       </div>
     </Card>
+  );
+}
+
+function SysAdminHelp() {
+  const [f, setF] = useState({ email: "", full_name: "", password: "" });
+  const [done, setDone] = useState("");
+  return (
+    <section className="card">
+      <div className="card-head"><h3>Vì sao chưa thấy nút “Khởi tạo dự án”?</h3></div>
+      <p>Anh/chị đang đăng nhập bằng tài khoản <b>Quản trị hệ thống</b>. Theo nguyên tắc phân quyền của ACUD Brain, tài khoản này quản lý hạ tầng
+        và người dùng, <b>không tạo và không đọc hồ sơ dự án</b>. Dự án do <b>Quản trị công ty</b> (giám đốc/trưởng phòng) tạo.</p>
+      <p className="muted">Tạo ngay một tài khoản Quản trị công ty (có thể là email khác của chính anh/chị), đăng xuất rồi đăng nhập bằng tài khoản đó để tạo dự án:</p>
+      <div className="grid3">
+        <Field label="Email"><input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+        <Field label="Họ tên"><input value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
+        <Field label="Mật khẩu (≥ 12 ký tự)"><input type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></Field>
+      </div>
+      <Action kind="primary" label="Tạo tài khoản Quản trị công ty" disabled={!f.email || !f.full_name || f.password.length < 12}
+        run={async () => { await post("/admin/users", { ...f, system_role: "company_admin" }); setDone(f.email); setF({ email: "", full_name: "", password: "" }); }} />
+      {done && <Note kind="info">Đã tạo <b>{done}</b>. Đăng xuất (góc trái dưới) và đăng nhập bằng tài khoản này để khởi tạo dự án.</Note>}
+    </section>
   );
 }
 
@@ -92,22 +117,25 @@ export default function ProjectsPage() {
   const canCreate = me?.user.system_role === "company_admin";
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1>Dự án</h1>
+      <div className="page-head">
+        <div><div className="eyebrow">Projects</div><h1>Dự án</h1><p>Đồ án quy hoạch, chương trình phát triển đô thị và các hồ sơ đang thực hiện.</p></div>
         {canCreate && !wizard && <button className="btn primary" onClick={() => setWizard(true)}>+ Khởi tạo dự án</button>}
       </div>
-      {wizard && <Wizard onDone={(id) => router.push(`/projects/${id}`)} />}
+      {wizard && <Wizard meId={me?.user.id} onDone={(id) => router.push(`/projects/${id}`)} />}
+      {me?.user.system_role === "system_admin" && <SysAdminHelp />}
+      {me && !me.user.system_role && <Note>Dự án do <b>Quản trị công ty</b> khởi tạo; anh/chị sẽ thấy dự án khi được thêm làm thành viên.</Note>}
       <ErrorBox error={error} />
-      <Card>
+      {data && !data.length && !wizard && <Note>Chưa có dự án nào anh/chị được xem.</Note>}
+      {!!data?.length && <Card>
         <table>
           <thead><tr><th>Mã</th><th>Tên</th><th>Hồ sơ mẫu</th><th>Vai trò</th><th>Tiến độ</th><th>Đề cương</th><th>Tạo lúc</th></tr></thead>
           <tbody>{data?.map((p) => (
-            <tr key={p.id}><td><Link href={`/projects/${p.id}`}>{p.code}</Link></td><td>{p.name}</td><td>{p.profile_code}</td>
+            <tr key={p.id}><td><div className="row" style={{ gap: 6 }}>{p.is_demo && <Badge kind="demo">DEMO</Badge>}<Link href={`/projects/${p.id}`}>{p.code}</Link></div></td><td>{p.name}</td><td>{p.profile_code}</td>
               <td>{ROLE[p.role] || (p.role ?? "Quản trị (siêu dữ liệu)")}</td><td>{p.progress.approved}/{p.progress.required}</td>
               <td><Badge status={p.outline_status}>{p.outline_status === "APPROVED" ? "Đã duyệt" : "Chưa duyệt"}</Badge></td><td>{fmtTime(p.created_at)}</td></tr>
           ))}</tbody>
         </table>
-      </Card>
+      </Card>}
     </>
   );
 }

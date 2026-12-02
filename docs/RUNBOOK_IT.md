@@ -1,4 +1,4 @@
-# Runbook IT — ACUD Brain v1.0
+# Runbook IT — ACUD Brain v1.1
 
 Dành cho bộ phận IT của ACUD. Mọi lệnh chạy trong thư mục mã nguồn trên máy chủ, với người dùng có quyền Docker.
 
@@ -45,12 +45,28 @@ Trên máy chủ: `docker load < acud-images-1.0.0.tar.gz` rồi `ACUD_SKIP_BUIL
 
 ### Chạy thử trên máy Mac (chỉ để xem, không phải máy chủ)
 
-Đã thử trên Mac mini chip Apple, Docker Desktop 4.101:
+Đã thử trên Mac mini chip Apple, Docker Desktop 4.101. Từ v1.1 chỉ cần:
 
-- Image PostGIS dùng cho database có thể không có bản cho chip Apple. Nếu build `deploy/db` báo không có bản phù hợp, build cả bộ với `DOCKER_DEFAULT_PLATFORM=linux/amd64` (chạy giả lập, chậm hơn). **Không** để biến này khi khởi động Redis: kéo bản gốc `docker pull --platform linux/arm64 redis:7-alpine`, rồi `unset DOCKER_DEFAULT_PLATFORM` trước `docker compose up -d`. Redis chạy giả lập amd64 bị báo unhealthy.
-- Cổng 443/80 trên máy cá nhân thường đã có phần mềm khác dùng: đặt `ACUD_HTTPS_PORT=8443`, `ACUD_HTTP_PORT=8080` trong `.env` và mở `https://localhost:8443`. Không tắt phần mềm đang giữ cổng.
-- Đặt `ACUD_DOMAIN=localhost` trong `.env` (sửa bằng `sed -i ''` trên macOS).
-- Cảnh báo "requested image's platform" khi chạy image amd64 là bình thường; api có thể mất 1–3 phút mới healthy.
+```bash
+git clone -b feat/acud-brain-v1 https://github.com/MiwizMaster/ACUD-Brain.git ACUD-Brain
+cd ACUD-Brain
+deploy/scripts/install.sh
+```
+
+Trên macOS `install.sh` tự chạy chế độ máy cá nhân: đặt `ACUD_DOMAIN=localhost`, chọn cổng trống (443 → 8443 → 9443; 80 → 8080 → 9080), không tắt phần mềm đang giữ cổng, và hỏi có tạo dữ liệu minh hoạ không (hoặc đặt `ACUD_DEMO=1`).
+
+- **Không** đặt `DOCKER_DEFAULT_PLATFORM`. Database (PostGIS chưa có bản cho chip Apple) đã được ghim chạy giả lập `linux/amd64`; Redis, API, web chạy bản gốc. Script tự bỏ biến này nếu có.
+- Cảnh báo "requested image's platform" của database là bình thường; database và api có thể mất 1–3 phút mới healthy.
+
+Cập nhật bản đang chạy lên phiên bản mới:
+
+```bash
+cd ACUD-Brain
+git pull
+deploy/scripts/build-images.sh
+docker compose up -d                                  # tự chạy migration mới
+docker compose exec api acud-api demo-seed --yes      # tuỳ chọn, chỉ chạy một lần
+```
 
 ### Xuất PDF
 

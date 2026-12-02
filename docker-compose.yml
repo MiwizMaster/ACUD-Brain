@@ -4,7 +4,7 @@
 name: acud-brain
 
 x-app: &app
-  image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.0.0}
+  image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.1.0}
   env_file: .env
   environment:
     ACUD_BACKUP_DIR: /var/lib/acud/backups
@@ -20,7 +20,8 @@ x-app: &app
 
 services:
   db:
-    image: ${ACUD_DB_IMAGE:-acud-brain-db}:${ACUD_VERSION:-1.0.0}
+    image: ${ACUD_DB_IMAGE:-acud-brain-db}:${ACUD_VERSION:-1.1.0}
+    platform: linux/amd64   # PostGIS chính thức chỉ có amd64
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-acud}
@@ -83,7 +84,7 @@ services:
       api: {condition: service_healthy}
 
   sandbox:
-    image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.0.0}
+    image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.1.0}
     restart: unless-stopped
     command: ["python", "-m", "acud_worker.sandbox_service"]
     network_mode: none          # không có mạng
@@ -98,7 +99,7 @@ services:
     volumes: [acud_sandbox:/var/lib/acud/sandbox]   # không mount dữ liệu dự án, không có secret
 
   web:
-    image: ${ACUD_WEB_IMAGE:-acud-brain-web}:${ACUD_VERSION:-1.0.0}
+    image: ${ACUD_WEB_IMAGE:-acud-brain-web}:${ACUD_VERSION:-1.1.0}
     restart: unless-stopped
     networks: [edge]
     security_opt: ["no-new-privileges:true"]

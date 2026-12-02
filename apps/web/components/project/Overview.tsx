@@ -7,7 +7,7 @@ import { useState } from "react";
 export default function Overview({ pid, project, reload }: { pid: string; project: any; reload: () => void }) {
   const usage = useData<any>(`/projects/${pid}/usage`);
   const members = useData<any[]>(`/projects/${pid}/members`);
-  const users = useData<any[]>(project.role === "project_lead" ? "/admin/users" : null);
+  const users = useData<any[]>(project.role === "project_lead" ? "/directory/users" : null);
   const conn = useData<any>(`/projects/${pid}/connectors`);
   const inbox = useData<any[]>(`/projects/${pid}/inbox`);
   const decisions = useData<any[]>(`/projects/${pid}/decisions`);

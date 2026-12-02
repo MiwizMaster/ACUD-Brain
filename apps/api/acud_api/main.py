@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from . import __version__
 from .config import get_settings
 from .db import SessionLocal
-from .routers import admin, auth, dashboard, knowledge, projects, studio
+from .routers import admin, auth, dashboard, experts, knowledge, projects, studio
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -50,7 +50,7 @@ async def integrity(request: Request, exc: IntegrityError):
     return JSONResponse(status_code=409, content={"detail": "Xung đột dữ liệu (trùng mã hoặc ràng buộc dự án)"})
 
 
-for r in (auth.router, admin.router, projects.router, knowledge.router, studio.router, dashboard.router):
+for r in (auth.router, admin.router, projects.router, knowledge.router, studio.router, dashboard.router, experts.router):
     app.include_router(r, prefix=API)
 
 

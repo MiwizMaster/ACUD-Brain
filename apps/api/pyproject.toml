@@ -1,6 +1,6 @@
 [project]
 name = "acud-api"
-version = "1.0.0"
+version = "1.1.0"
 description = "ACUD Brain — API (FastAPI), mô hình dữ liệu, dịch vụ nghiệp vụ, worker dùng chung."
 requires-python = ">=3.11"
 dependencies = [
@@ -25,3 +25,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["acud_api*"]
+
+[tool.setuptools.package-data]
+"acud_api.demo" = ["*.csv", "*.geojson", "*.md"]

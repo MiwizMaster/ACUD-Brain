@@ -6,7 +6,7 @@
 . "$(dirname "$0")/lib.sh"
 load_env
 new="${1:?Cần phiên bản mới, ví dụ 1.0.1}"
-old="${ACUD_VERSION:-1.0.0}"
+old="${ACUD_VERSION:-1.1.0}"
 [ "$new" != "$old" ] || die "Phiên bản mới trùng phiên bản đang chạy ($old)"
 
 "$ROOT/deploy/scripts/preflight.sh" || warn "Preflight còn mục chưa đạt"

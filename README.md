@@ -1,4 +1,4 @@
-# ACUD Brain v1.0
+# ACUD Brain v1.1
 
 Hệ thống AI doanh nghiệp độc lập của ACUD, chạy trên máy chủ nội bộ (LAN).
 
@@ -12,7 +12,7 @@ Hệ thống AI doanh nghiệp độc lập của ACUD, chạy trên máy chủ 
 
 ## Trạng thái
 
-Bản v1.0 chạy được end-to-end trên Docker Compose với AI **mô phỏng** (chưa có API key). Xem:
+Bản v1.1 chạy được end-to-end trên Docker Compose với AI **mô phỏng** (chưa có API key). Muốn xem nhanh với số liệu minh hoạ: `docker compose exec api acud-api demo-seed --yes` (dự án `DEMO-…`, có nhãn rõ ràng, không phải hồ sơ thật). Xem:
 
 | Tài liệu | Nội dung |
 |---|---|

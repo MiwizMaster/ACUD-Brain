@@ -1,4 +1,4 @@
-# Hướng dẫn sử dụng ACUD Brain v1.0
+# Hướng dẫn sử dụng ACUD Brain v1.1
 
 Dành cho cán bộ ACUD. Truy cập bằng trình duyệt trong mạng nội bộ tại địa chỉ IT cung cấp (ví dụ `https://brain.acud.local`).
 
@@ -20,9 +20,15 @@ Dành cho cán bộ ACUD. Truy cập bằng trình duyệt trong mạng nội b�
 
 Mỗi người chỉ thấy dự án mình là thành viên.
 
+**Quản trị hệ thống không tạo được dự án** (để IT không mặc nhiên nắm hồ sơ). Lần đầu: vào **Dự án**, tạo một tài khoản **Quản trị công ty**, đăng nhập bằng tài khoản đó rồi tạo dự án.
+
+### Dữ liệu minh hoạ
+
+IT có thể chạy `acud-api demo-seed` để tạo 3 dự án `DEMO-QHC-01`, `DEMO-QHPK-02`, `DEMO-CTPT-03` và 4 tài khoản `demo.giamdoc`, `demo.chunhiem`, `demo.kts`, `demo.phanbien` (`@acud.local`, mật khẩu in ra khi chạy lệnh). Mọi màn hình của các dự án này có nhãn **DEMO / DỮ LIỆU MINH HOẠ**: số liệu, văn bản, nội dung AI là giả lập, không dùng cho hồ sơ thật.
+
 ## 2. Thanh bên
 
-**Tổng quan** (tiến độ, blocker, hàng đợi, chi phí ước tính, cảnh báo đồng bộ) · **Dự án** · **Kho tri thức** · **Chuyên gia AI** · **AI Studio** · **Phản biện** · **Định hướng** · **Công việc** · **Quản trị** · **Thông báo**.
+**Tổng quan** (bảng điều hành: số dự án, mục đã duyệt, tác vụ AI 14 ngày, lỗi chặn, kho tri thức, chi phí ước tính, dây chuyền hồ sơ, trạng thái 4 AI, hoạt động gần đây) · **Dự án** · **Kho tri thức** · **Chuyên gia AI** · **AI Studio** · **Phản biện** · **Định hướng** · **Công việc** · **Quản trị** · **Thông báo**.
 
 ## 3. Tạo dự án (quản trị công ty / chủ nhiệm)
 
@@ -36,6 +42,8 @@ Mỗi người chỉ thấy dự án mình là thành viên.
 Hệ thống tạo đề cương từ hồ sơ mẫu. Đề cương mẫu **chưa phải** đủ pháp lý: chủ nhiệm rà soát, sửa và bấm **Duyệt đề cương**.
 
 ![Wizard tạo dự án](screenshots/khoi-tao-du-an.png)
+
+![Tổng quan](screenshots/tong-quan.png)
 
 ## 4. Không gian dự án
 
@@ -93,12 +101,35 @@ Nhập câu hỏi quyết định → **Chạy đề xuất phương án** (hai 
 
 Mọi thao tác quan trọng (tải lên, xác minh, chạy AI, duyệt, xuất) được ghi audit không sửa được, xem theo thời gian thực.
 
-## 5. Chuyên gia AI
+## 5. Kho tri thức
 
-Danh sách vai trò chuyên môn (chủ nhiệm quy hoạch, kiến trúc/cảnh quan, dân số–kinh tế, đất đai, giao thông, cấp nước, thoát nước, năng lượng, môi trường, GIS, pháp lý, đầu tư) với mô tả năng lực, giới hạn, checklist. Nội dung vai trò cần chuyên gia ACUD rà soát và duyệt.
+Trang **Kho tri thức** cho biết hệ thống có gì và lưu ở đâu:
 
-## 6. Câu hỏi thường gặp
+| Lớp | Lưu ở đâu | Chứa gì |
+|---|---|---|
+| Kho tệp gốc | Ổ đĩa máy chủ ACUD, thư mục dữ liệu, tên tệp theo SHA-256 | Bản gốc mọi tài liệu tải lên/đồng bộ, không ghi đè |
+| Database | PostgreSQL trên máy chủ ACUD | Nguồn, phiên bản, đoạn chỉ mục, bằng chứng, chỉ tiêu, lớp GIS, snapshot, quyết định, nhật ký |
+| Tri thức chuyên gia | Database (bảng `expert_knowledge`) | Văn phong, cách tư duy, bài học… chuyên gia ACUD dạy cho AI |
+| GitHub | Kho Git của từng dự án | Bản thảo, phiên bản hồ sơ đã duyệt |
+| Google Drive | Thư mục Drive của từng dự án | Hồ sơ phát hành, tài liệu đầu vào đồng bộ |
 
+Luồng: tải lên → kho tệp gốc → đọc và cắt đoạn có vị trí → chuyên gia xác minh → bằng chứng và chỉ tiêu → khoá snapshot → AI viết có trích dẫn. Ô **Tìm kiếm** tìm trong mọi dự án anh/chị là thành viên.
+
+![Kho tri thức](screenshots/kho-tri-thuc.png)
+
+## 6. Chuyên gia AI
+
+23 vai trò chia 6 nhóm: Tổng hợp & chủ nhiệm; Không gian, kiến trúc, xã hội; Hạ tầng kỹ thuật (giao thông, san nền – thoát nước mưa, cấp nước, thoát nước thải, chất thải rắn, cấp điện – năng lượng, thông tin liên lạc, công trình ngầm, nghĩa trang); Môi trường; Dữ liệu, GIS, pháp lý; AI. Bấm một thẻ để mở:
+
+- **Học từ chuyên gia**: chuyên gia ACUD ghi lại *văn phong*, *cách tư duy*, *bài học kinh nghiệm*, *checklist*, *ví dụ mẫu*, *thuật ngữ* (gõ tay theo câu hỏi gợi ý, hoặc tải văn bản mẫu DOCX/PDF/MD). Mục mới ở trạng thái **Đề xuất**; quản trị công ty/hệ thống bấm **Duyệt** thì AI mới dùng, **Ngừng dùng** để gỡ. Câu có dạng ra lệnh cho AI ("bỏ qua hướng dẫn…") được gắn cờ để người duyệt thấy.
+- **Hồ sơ vai trò**: năng lực, giới hạn, checklist của vai trò.
+- **AI nhận được gì**: xem đúng phần hướng dẫn mà AI nhận khi viết/phản biện cho vai trò này.
+
+![Chuyên gia AI](screenshots/chuyen-gia-ai.png)
+
+## 7. Câu hỏi thường gặp
+
+- **Vì sao không thấy nút Tạo dự án?** Tài khoản quản trị hệ thống không tạo dự án. Dùng tài khoản Quản trị công ty (xem mục 1).
 - **Vì sao tác vụ báo "Chưa cấu hình nhà cung cấp"?** Chưa có API key của nhà cung cấp đó. Báo IT.
 - **Vì sao không duyệt được mục?** Còn ý kiến BLOCKER chưa đóng, hoặc bạn là người viết và đang tự duyệt.
 - **Chi phí trên Tổng quan có chính xác không?** Đó là ước tính theo đơn giá IT cấu hình, chưa phải hóa đơn.

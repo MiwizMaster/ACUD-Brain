@@ -14,16 +14,16 @@ command -v docker >/dev/null && pass "Docker: $(docker --version)" || fail "Chư
 docker compose version >/dev/null 2>&1 && pass "Docker Compose: $(docker compose version --short)" || fail "Chưa có Docker Compose v2 (docker compose)"
 docker info >/dev/null 2>&1 && pass "Docker daemon đang chạy" || fail "Docker daemon không chạy hoặc user không có quyền (thêm vào nhóm docker)"
 
-cpus=$(nproc 2>/dev/null || echo 0)
+cpus=$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 0)
 [ "$cpus" -ge 4 ] && pass "CPU: $cpus lõi" || fail "CPU: $cpus lõi (khuyến nghị ≥ 4)"
-mem=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo 2>/dev/null || echo 0)
+if [ -r /proc/meminfo ]; then mem=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
+else mem=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1073741824 )); fi
 [ "$mem" -ge 8 ] && pass "RAM: ${mem} GB" || fail "RAM: ${mem} GB (khuyến nghị ≥ 8 GB, tốt nhất 16 GB)"
 disk=$(df -Pk "$ROOT" | awk 'NR==2 {printf "%d", $4/1024/1024}')
 [ "$disk" -ge 50 ] && pass "Ổ đĩa trống tại $ROOT: ${disk} GB" || fail "Ổ đĩa trống: ${disk} GB (khuyến nghị ≥ 50 GB + dung lượng tài liệu)"
 
 for p in "${ACUD_HTTPS_PORT:-443}" "${ACUD_HTTP_PORT:-80}"; do
-  if (command -v ss >/dev/null && ss -ltn | awk '{print $4}' | grep -qE "[:.]$p$") || \
-     (command -v netstat >/dev/null && netstat -ltn 2>/dev/null | awk '{print $4}' | grep -qE "[:.]$p$"); then
+  if port_busy "$p"; then
     note "Cổng $p đang được dùng (bỏ qua nếu đó là ACUD Brain đang chạy)"
   else
     pass "Cổng $p trống"
@@ -35,7 +35,7 @@ if command -v timedatectl >/dev/null; then
 fi
 
 if [ -f "$ROOT/.env" ]; then
-  perm=$(stat -c %a "$ROOT/.env")
+  perm=$(stat -c %a "$ROOT/.env" 2>/dev/null || stat -f %Lp "$ROOT/.env")
   [ "$perm" = "600" ] && pass ".env có quyền 600" || fail ".env có quyền $perm (đặt chmod 600)"
   grep -q "DOI_NGAY" "$ROOT/.env" && fail ".env còn giá trị DOI_NGAY (chưa đặt mật khẩu)" || pass ".env đã đặt mật khẩu"
   load_env

@@ -13,7 +13,7 @@ DO_AN_QUY_HOACH = {
     "outline": [
         ("MD-01", "Mở đầu: lý do, căn cứ, phạm vi, nhiệm vụ được duyệt", "mo_dau", [], "phap_ly"),
         ("HT-01", "Hiện trạng dân số, kinh tế và sử dụng đất", "hien_trang", ["MD-01"], "dan_so_kinh_te"),
-        ("HT-02", "Hiện trạng hạ tầng xã hội", "hien_trang", ["MD-01"], "kien_truc_canh_quan"),
+        ("HT-02", "Hiện trạng hạ tầng xã hội", "hien_trang", ["MD-01"], "ha_tang_xa_hoi"),
         ("HT-03", "Hiện trạng giao thông", "hien_trang", ["MD-01"], "giao_thong"),
         ("HT-04", "Hiện trạng cấp nước", "hien_trang", ["MD-01"], "cap_nuoc"),
         ("HT-05", "Hiện trạng thoát nước và xử lý nước thải", "hien_trang", ["MD-01"], "thoat_nuoc"),

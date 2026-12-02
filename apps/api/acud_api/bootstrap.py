@@ -24,6 +24,8 @@ def seed(db) -> None:
         if a is None:
             db.add(AgentProfile(code=r["code"], name=r["name"], kind=r["kind"], about_md=r["about_md"],
                                 provider=r["default_provider"]))
+        elif a.version == 1 and a.approved_by is None:  # chưa ai sửa: cập nhật theo phiên bản mã nguồn mới
+            a.name, a.about_md = r["name"], r["about_md"]
     db.flush()
 
 

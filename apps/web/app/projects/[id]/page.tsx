@@ -1,7 +1,7 @@
 "use client";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { Badge, ErrorBox, Tabs, useData } from "@/components/ui";
+import { Badge, ErrorBox, Note, Tabs, useData } from "@/components/ui";
 import { ROLE } from "@/lib/labels";
 import Overview from "@/components/project/Overview";
 import Outline from "@/components/project/Outline";
@@ -28,11 +28,13 @@ function Workspace() {
   const go = (t: string) => t === "studio" ? router.push(`/projects/${id}/studio`) : router.replace(`/projects/${id}?tab=${t}`);
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1>{p ? `${p.code} – ${p.name}` : "Dự án"}</h1>
-        {p && <div className="row"><Badge kind="muted">{ROLE[p.role] || "Quản trị (chỉ siêu dữ liệu)"}</Badge>{p.paused && <Badge status="bad">Tạm dừng AI</Badge>}</div>}
+      <div className="page-head">
+        <div><div className="eyebrow">{p?.profile_code === "CHUONG_TRINH_CAP_TINH" ? "Chương trình phát triển đô thị" : "Đồ án quy hoạch"}</div>
+          <h1>{p ? `${p.code} – ${p.name}` : "Dự án"}</h1></div>
+        {p && <div className="row">{p.is_demo && <Badge kind="demo">DỮ LIỆU MINH HOẠ</Badge>}<Badge kind="muted">{ROLE[p.role] || "Quản trị (chỉ siêu dữ liệu)"}</Badge>{p.paused && <Badge status="bad">Tạm dừng AI</Badge>}</div>}
       </div>
       <ErrorBox error={project.error} />
+      {p?.is_demo && <Note kind="demo">Dự án minh hoạ (DEMO): số liệu, văn bản, ranh giới và nội dung AI đều là giả lập để xem trước chức năng.</Note>}
       <Tabs tabs={TABS} value={tab} onChange={go} />
       {p && p.role === null && <p className="muted">Quản trị công ty không phải thành viên chỉ xem siêu dữ liệu dự án.</p>}
       {p && p.role !== null && <>

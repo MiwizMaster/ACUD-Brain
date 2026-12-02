@@ -99,6 +99,7 @@ class Project(Base):
     active_snapshot_id = Column(UUID(as_uuid=True))
     auto_revision_limit = Column(Integer, nullable=False, default=2)
     paused = Column(Boolean, nullable=False, default=False)
+    is_demo = Column(Boolean, nullable=False, default=False)  # dữ liệu minh hoạ (acud-api demo-seed), không phải hồ sơ thật
     created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
     created_at = ts()
     version = Column(Integer, nullable=False, default=1)
@@ -360,6 +361,27 @@ class AgentProfile(Base):
     provider = Column(String(40), nullable=False, default="mock:openai")  # ánh xạ model: openai|anthropic|gemini|perplexity|mock:<persona>
     model = Column(String(120), default="")
     updated_at = ts()
+
+
+class ExpertKnowledge(Base):
+    """Tri thức học từ chuyên gia thực tế cho một vai trò AI: văn phong, cách tư duy, bài học, checklist, ví dụ.
+    Chỉ mục đã duyệt (approved) mới được đưa vào prompt của vai trò. Không gắn dự án: là tri thức chung của ACUD."""
+    __tablename__ = "expert_knowledge"
+    id = pk()
+    role_code = Column(String(60), ForeignKey("agent_profiles.code", ondelete="CASCADE"), nullable=False, index=True)
+    kind = Column(String(20), nullable=False)  # van_phong|tu_duy|bai_hoc|checklist|vi_du|thuat_ngu
+    title = Column(String(300), nullable=False)
+    content = Column(Text, nullable=False)
+    source_person = Column(String(200), nullable=False, default="")  # chuyên gia đóng góp
+    source_note = Column(String(500), nullable=False, default="")    # bối cảnh: dự án cũ, buổi phỏng vấn, tài liệu...
+    status = Column(String(20), nullable=False, default="proposed")  # proposed|approved|retired
+    is_demo = Column(Boolean, nullable=False, default=False)
+    created_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    approved_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
+    approved_at = ts(nullable=True, default=False)
+    created_at = ts()
+    __table_args__ = (CheckConstraint("kind in ('van_phong','tu_duy','bai_hoc','checklist','vi_du','thuat_ngu')"),
+                      CheckConstraint("status in ('proposed','approved','retired')"))
 
 
 class StageMapping(Base):

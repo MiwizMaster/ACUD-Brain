@@ -68,7 +68,7 @@ def list_projects(auth: Auth = Depends(current_auth), db: Session = Depends(get_
         nodes = db.query(OutlineNode).filter_by(project_id=p.id).all()
         req = [n for n in nodes if n.required]
         role = db.query(Membership.role_code).filter_by(project_id=p.id, user_id=auth.user.id).scalar()
-        out.append(ser(p, "id", "code", "name", "profile_code", "status", "outline_status", "legal_date", "created_at",
+        out.append(ser(p, "id", "code", "name", "profile_code", "status", "outline_status", "legal_date", "created_at", "is_demo",
                        role=role, progress={"approved": sum(1 for n in req if n.status == "APPROVED"), "required": len(req)}))
     return out
 
@@ -91,7 +91,7 @@ def get_project(ctx: ProjectCtx = Depends(project_ctx), db: Session = Depends(ge
     b = db.get(Budget, p.id)
     base = ser(p, role=ctx.role, budget=ser(b) if b else None)
     if ctx.role is None:  # company_admin không là thành viên: chỉ siêu dữ liệu
-        return {k: base[k] for k in ("id", "code", "name", "profile_code", "status", "legal_date", "role", "budget")}
+        return {k: base[k] for k in ("id", "code", "name", "profile_code", "status", "legal_date", "role", "budget", "is_demo")}
     return base
 
 
@@ -426,3 +426,11 @@ def patch_inbox(iid: uuid.UUID, body: InboxPatch, ctx: ProjectCtx = Depends(memb
           after={"status": body.status})
     db.commit()
     return ser(i)
+
+
+@router.get("/directory/users")
+def user_directory(auth: Auth = Depends(current_auth), db: Session = Depends(get_db)):
+    """Danh bạ nội bộ tối thiểu (tên, email) để chủ nhiệm thêm thành viên dự án. Không trả vai trò hệ thống."""
+    from ..models import User
+    return [{"id": str(u.id), "full_name": u.full_name, "email": u.email}
+            for u in db.query(User).filter_by(is_active=True).order_by(User.full_name)]
