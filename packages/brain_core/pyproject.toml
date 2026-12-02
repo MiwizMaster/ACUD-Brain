@@ -1,0 +1,13 @@
+[project]
+name = "brain-core"
+version = "1.0.0"
+description = "Brain Core = S-Group AI Platform: provider adapters, hợp đồng tác vụ, workflow DAG, chính sách dữ liệu, an toàn nội dung. Không phụ thuộc DB/web."
+requires-python = ">=3.11"
+dependencies = ["pydantic>=2.6", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["brain_core*"]

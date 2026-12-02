@@ -1,0 +1,134 @@
+# ACUD Brain v1.0 — triển khai một máy chủ nội bộ.
+# Không mở cổng DB/Redis ra ngoài. Chỉ Caddy nhận HTTPS, mặc định chỉ trên 127.0.0.1
+# (đặt ACUD_BIND_IP = IP LAN của máy chủ để người dùng trong mạng ACUD truy cập).
+name: acud-brain
+
+x-app: &app
+  image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.1.0}
+  env_file: .env
+  environment:
+    ACUD_BACKUP_DIR: /var/lib/acud/backups
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  volumes:
+    - acud_data:/var/lib/acud/data
+    - acud_exports:/var/lib/acud/exports
+    - acud_git:/var/lib/acud/git-mirror
+    - acud_sandbox:/var/lib/acud/sandbox
+    - ${ACUD_BACKUP_DIR:-./backups}:/var/lib/acud/backups:ro
+    - ${ACUD_SECRETS_DIR:-./secrets}:/run/acud-secrets:ro
+
+services:
+  db:
+    image: ${ACUD_DB_IMAGE:-acud-brain-db}:${ACUD_VERSION:-1.1.0}
+    platform: linux/amd64   # PostGIS chính thức chỉ có amd64
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-acud}
+      POSTGRES_USER: ${POSTGRES_USER:-acud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Dat POSTGRES_PASSWORD trong .env}
+    volumes: [acud_pg:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    shm_size: 256mb
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "${REDIS_PASSWORD:?Dat REDIS_PASSWORD trong .env}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep PONG"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    <<: *app
+    restart: "no"
+    working_dir: /app
+    command: ["sh", "-c", "alembic -c /app/alembic.ini upgrade head && acud-api seed"]
+    networks: [backend]
+    depends_on:
+      db: {condition: service_healthy}
+
+  api:
+    <<: *app
+    networks: [backend, edge]
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).status==200 else 1)"]
+      interval: 10s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "acud_worker.celery_app", "worker", "--loglevel=INFO", "--concurrency=${ACUD_WORKER_CONCURRENCY:-2}"]
+    networks: [backend, edge]   # edge: cần đi ra Internet để gọi API AI, Git, Drive
+    depends_on:
+      api: {condition: service_healthy}
+
+  beat:
+    <<: *app
+    command: ["celery", "-A", "acud_worker.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    networks: [backend]
+    depends_on:
+      api: {condition: service_healthy}
+
+  sandbox:
+    image: ${ACUD_APP_IMAGE:-acud-brain-app}:${ACUD_VERSION:-1.1.0}
+    restart: unless-stopped
+    command: ["python", "-m", "acud_worker.sandbox_service"]
+    network_mode: none          # không có mạng
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 128
+    mem_limit: 512m
+    environment:
+      ACUD_SANDBOX_DIR: /var/lib/acud/sandbox
+    volumes: [acud_sandbox:/var/lib/acud/sandbox]   # không mount dữ liệu dự án, không có secret
+
+  web:
+    image: ${ACUD_WEB_IMAGE:-acud-brain-web}:${ACUD_VERSION:-1.1.0}
+    restart: unless-stopped
+    networks: [edge]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp"]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${ACUD_BIND_IP:-127.0.0.1}:${ACUD_HTTPS_PORT:-443}:443"
+      - "${ACUD_BIND_IP:-127.0.0.1}:${ACUD_HTTP_PORT:-80}:80"
+    environment:
+      ACUD_DOMAIN: ${ACUD_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - acud_caddy:/data
+    networks: [edge]
+    depends_on: [api, web]
+
+networks:
+  backend:
+    internal: true
+  edge: {}
+
+volumes:
+  acud_pg: {}
+  acud_data: {}
+  acud_exports: {}
+  acud_git: {}
+  acud_sandbox: {}
+  acud_caddy: {}

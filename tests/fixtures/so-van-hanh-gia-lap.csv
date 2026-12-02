@@ -1,0 +1,3 @@
+metric,definition,value,unit,year,boundary_id,section_codes
+luu_luong_tiep_nhan,Lưu lượng nước thải nhà máy tiếp nhận (giả lập),6000,m3/ngay,2025,DEMO-RANH-A,HT-05;QH-02
+cong_suat_thiet_ke,Công suất thiết kế nhà máy xử lý nước thải (giả lập),10000,m3/ngay,2025,DEMO-RANH-A,HT-05;QH-02

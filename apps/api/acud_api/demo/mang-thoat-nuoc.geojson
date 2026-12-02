@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"ma":"TN-01","ten":"Cống chính D1000 (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.81,21.01],[105.83,21.025],[105.85,21.04]]}},
+{"type":"Feature","properties":{"ma":"TN-02","ten":"Cống nhánh D600 (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.82,21.04],[105.83,21.025]]}},
+{"type":"Feature","properties":{"ma":"TN-03","ten":"Cống nhánh D600 (DEMO)"},"geometry":{"type":"LineString","coordinates":[[105.845,21.01],[105.84,21.03]]}}]}

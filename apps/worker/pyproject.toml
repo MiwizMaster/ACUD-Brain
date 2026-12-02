@@ -1,0 +1,13 @@
+[project]
+name = "acud-worker"
+version = "1.1.0"
+description = "ACUD Brain worker: Celery (Redis) điều phối, PostgreSQL là trạng thái bền vững; sandbox tính toán."
+requires-python = ">=3.11"
+dependencies = ["acud-api"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["acud_worker*"]

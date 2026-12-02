@@ -1,0 +1,13 @@
+metric,definition,value,unit,year,boundary_id,section_codes
+dan_so_thuong_tru,Dân số thường trú toàn đô thị (DEMO – số minh hoạ),152400,nguoi,2025,DEMO-MINH-HOA,HT-01;DB-01
+dien_tich_tu_nhien,Diện tích tự nhiên trong ranh lập quy hoạch (DEMO),4520,ha,2025,DEMO-MINH-HOA,HT-01;QH-01
+dat_xay_dung_do_thi,Đất xây dựng đô thị hiện trạng (DEMO),1830,ha,2025,DEMO-MINH-HOA,HT-01;QH-01
+so_truong_hoc,Số trường học các cấp (DEMO),42,truong,2025,DEMO-MINH-HOA,HT-02
+giuong_benh,Số giường bệnh (DEMO),610,giuong,2025,DEMO-MINH-HOA,HT-02
+chieu_dai_duong_chinh,Chiều dài đường chính đô thị (DEMO),64.5,km,2025,DEMO-MINH-HOA,HT-03
+cong_suat_cap_nuoc,Công suất thiết kế nhà máy nước (DEMO),45000,m3/ngay,2025,DEMO-MINH-HOA,HT-04;QH-02
+nhu_cau_cap_nuoc,Nhu cầu dùng nước sinh hoạt và dịch vụ (DEMO),38000,m3/ngay,2025,DEMO-MINH-HOA,HT-04;DB-01
+luu_luong_tiep_nhan,Lưu lượng nước thải nhà máy xử lý tiếp nhận (DEMO),6000,m3/ngay,2025,DEMO-MINH-HOA,HT-05;QH-02
+cong_suat_thiet_ke,Công suất thiết kế nhà máy xử lý nước thải (DEMO),10000,m3/ngay,2025,DEMO-MINH-HOA,HT-05;QH-02
+khoi_luong_ctr,Khối lượng chất thải rắn sinh hoạt phát sinh (DEMO),168,tan/ngay,2025,DEMO-MINH-HOA,HT-06
+dien_tich_ngap,Diện tích thường xuyên ngập khi mưa lớn (DEMO),37,ha,2025,DEMO-MINH-HOA,HT-06;QH-02

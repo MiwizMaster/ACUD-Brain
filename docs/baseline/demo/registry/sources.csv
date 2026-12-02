@@ -1,0 +1,2 @@
+source_id,title,owner,path,sha256,version,use
+S-DEMO-01,Sổ vận hành minh họa,Nhóm lập dữ liệu giả lập,sources/so-van-hanh.csv,12dce4ee63c93f29fe089b6b9985b92a2c5b0b16d36d476a7fc20879ed6c7b21,v1,synthetic
