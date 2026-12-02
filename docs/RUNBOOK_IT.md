@@ -43,6 +43,15 @@ Trên máy có mạng: `deploy/scripts/build-images.sh 1.0.0` rồi
 `docker save acud-brain-app:1.0.0 acud-brain-web:1.0.0 acud-brain-db:1.0.0 redis:7-alpine caddy:2-alpine | gzip > acud-images-1.0.0.tar.gz`.
 Trên máy chủ: `docker load < acud-images-1.0.0.tar.gz` rồi `ACUD_SKIP_BUILD=1 deploy/scripts/install.sh`.
 
+### Chạy thử trên máy Mac (chỉ để xem, không phải máy chủ)
+
+Đã thử trên Mac mini chip Apple, Docker Desktop 4.101:
+
+- Image PostGIS dùng cho database có thể không có bản cho chip Apple. Nếu build `deploy/db` báo không có bản phù hợp, build cả bộ với `DOCKER_DEFAULT_PLATFORM=linux/amd64` (chạy giả lập, chậm hơn). **Không** để biến này khi khởi động Redis: kéo bản gốc `docker pull --platform linux/arm64 redis:7-alpine`, rồi `unset DOCKER_DEFAULT_PLATFORM` trước `docker compose up -d`. Redis chạy giả lập amd64 bị báo unhealthy.
+- Cổng 443/80 trên máy cá nhân thường đã có phần mềm khác dùng: đặt `ACUD_HTTPS_PORT=8443`, `ACUD_HTTP_PORT=8080` trong `.env` và mở `https://localhost:8443`. Không tắt phần mềm đang giữ cổng.
+- Đặt `ACUD_DOMAIN=localhost` trong `.env` (sửa bằng `sed -i ''` trên macOS).
+- Cảnh báo "requested image's platform" khi chạy image amd64 là bình thường; api có thể mất 1–3 phút mới healthy.
+
 ### Xuất PDF
 
 Image mặc định không có LibreOffice (nhỏ hơn). Muốn xuất PDF: `INSTALL_LIBREOFFICE=1 deploy/scripts/build-images.sh <phiên bản>`.
