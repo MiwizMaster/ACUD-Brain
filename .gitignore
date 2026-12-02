@@ -12,3 +12,6 @@ node_modules/
 apps/web/.next/
 apps/web/next-env.d.ts.bak
 *.tsbuildinfo
+deploy/.build-ca.crt
+/secrets/
+/deploy/state/

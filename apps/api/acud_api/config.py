@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     git_mirror_dir: str = "/var/lib/acud/git-mirror"
     git_remote_url: str = ""
     git_branch: str = "acud-brain/worker"
+    # Deploy key SSH (chỉ đọc bởi container, quyền 400), ví dụ /run/acud-secrets/git_deploy_key
+    git_ssh_key_file: str = ""
     drive_service_account_file: str = ""
     drive_input_folder_id: str = ""
     drive_output_folder_id: str = ""

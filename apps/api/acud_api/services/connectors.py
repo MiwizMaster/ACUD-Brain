@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import subprocess
 from datetime import timedelta
 from pathlib import Path
@@ -35,6 +36,11 @@ class GitMirror:
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_AUTHOR_NAME": "ACUD Brain Worker",
                "GIT_AUTHOR_EMAIL": "acud-brain@localhost", "GIT_COMMITTER_NAME": "ACUD Brain Worker",
                "GIT_COMMITTER_EMAIL": "acud-brain@localhost"}
+        key = get_settings().git_ssh_key_file
+        if key:
+            env["GIT_SSH_COMMAND"] = (f"ssh -i {shlex.quote(key)} -o IdentitiesOnly=yes -o BatchMode=yes "
+                                      f"-o StrictHostKeyChecking=accept-new "
+                                      f"-o UserKnownHostsFile={shlex.quote(str(self.dir / '.git' / 'ssh_known_hosts'))}")
         p = subprocess.run(["git", "-C", str(self.dir), *args], capture_output=True, text=True, env=env, timeout=120)
         if check and p.returncode != 0:
             raise GitError((p.stderr or p.stdout).strip()[-500:])
@@ -305,7 +311,8 @@ def handle_drive(db, ob: Outbox, client: DriveClient | None = None) -> str:
     folder = get_settings().drive_output_folder_id or db.get(Project, ev.project_id).drive_folder_id
     if client is None or not folder:
         st.status = "not_configured"
-        raise RuntimeError("Drive chưa cấu hình (service account / thư mục output)")
+        st.last_error = "Drive chưa cấu hình (service account / thư mục output) — bỏ qua, không thử lại"
+        return "skipped"
     rel = db.query(Release).filter_by(project_id=ev.project_id, code=ev.payload["release"]).one()
     uploaded = dict((st.config or {}).get("uploaded", {}))
     conflicts = 0
@@ -351,11 +358,12 @@ def process_outbox(db, consumers=("git", "drive"), limit: int = 50) -> dict:
         sp = db.begin_nested()
         try:
             res = HANDLERS[ob.consumer](db, ob)
-            ob.status = "conflict" if res == "conflict" else "done"
+            ob.status = res if res in ("conflict", "skipped") else "done"
             ob.last_error = None
             db.add(ProcessedEvent(consumer=ob.consumer, event_id=ob.event_id))
             sp.commit()
-            stats["conflict" if res == "conflict" else "done"] += 1
+            key = res if res in ("conflict", "skipped") else "done"
+            stats[key] = stats.get(key, 0) + 1
         except Exception as exc:
             sp.rollback()
             ob.attempts += 1

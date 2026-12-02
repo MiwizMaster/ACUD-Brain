@@ -632,5 +632,5 @@ def test_17_phan_bien_that_4_api(team, acc):
         "Mỗi provider trả kết quả đúng hợp đồng, có usage/chi phí; lỗi tỷ lệ được bắt")
     keys = os.environ.get("ACUD_LIVE_KEYS_FILE")
     if not keys:
-        pytest.skip("THIẾU ĐIỀU KIỆN: chưa có API key của 4 nhà cung cấp và model ID do ACUD chọn — chưa chạy thật được")
-    pytest.skip("Chạy bằng scripts/live_smoke.py khi đã có key (không chạy trong CI)")
+        pytest.skip("THIẾU ĐIỀU KIỆN: chưa có API key của 4 nhà cung cấp và model ID do ACUD chọn — chưa chạy thật được. Khi có: docker compose exec api acud-api provider-smoke, rồi chạy pipeline HT-05 với ánh xạ provider thật")
+    pytest.skip("Chạy thật bằng: docker compose exec api acud-api provider-smoke (khi đã có key + model ID)")
