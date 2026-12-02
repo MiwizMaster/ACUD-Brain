@@ -1,0 +1,14 @@
+{
+  "section": "HT-NUOCTHAI",
+  "base_revision": "v1",
+  "issue_id": "R-01",
+  "severity": "blocker",
+  "claim_v1": "Tỷ lệ nước thải của đô thị được xử lý là 60%.",
+  "finding": "Mẫu số là công suất thiết kế. Chưa biết tổng lượng nước thải phát sinh hoặc chất lượng đầu ra.",
+  "retest": "Tái tính tỷ lệ sử dụng công suất. Đối chiếu tên chỉ tiêu với tử số, mẫu số. Giữ câu hỏi về nước thải phát sinh ở trạng thái chờ.",
+  "revision": "v2",
+  "metric_v2": "ty_le_su_dung_cong_suat",
+  "value_pct_v2": "60",
+  "evidence": ["E-DEMO-01", "E-DEMO-02"],
+  "decision": "Chỉ trình duyệt đoạn hiện trạng đã sửa. Quyết định ưu tiên đầu tư tiếp tục chờ bản đồ đấu nối, chuỗi lưu lượng và chi phí các phương án."
+}
